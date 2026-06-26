@@ -1,0 +1,151 @@
+{% extends 'commerce/base.html' %}
+{% load commerce_extras %}
+
+{% block page_title %}{{ invoice.invoice_number }}{% endblock %}
+{% block title %}{{ invoice.invoice_number }}{% endblock %}
+{% block actions %}
+    {% if is_supplier %}
+        <a class="button button-secondary" href="{% url 'commerce:supplier_invoice_list' %}">Retour</a>
+        <a class="button" href="{% url 'commerce:supplier_invoice_print' invoice.pk %}" target="_blank">Imprimer</a>
+    {% else %}
+        <a class="button button-secondary" href="{% url 'commerce:customer_invoice_list' %}">Retour</a>
+        <a class="button" href="{% url 'commerce:customer_invoice_print' invoice.pk %}" target="_blank">Imprimer</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="grid grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Facture</h2>
+            <span class="badge badge-{{ invoice.payment_status_css }}">{{ invoice.get_payment_status_display }}</span>
+        </div>
+        <div class="panel-body">
+            <dl class="summary-list">
+                <div>
+                    <dt>{% if is_supplier %}Fournisseur{% else %}Client{% endif %}</dt>
+                    <dd>{% if is_supplier %}{{ order.supplier }}{% else %}{{ order.customer }}{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Commande</dt>
+                    <dd>
+                        {% if is_supplier %}
+                            <a href="{% url 'commerce:purchase_order_detail' order.pk %}">{{ order.reference }}</a>
+                        {% else %}
+                            <a href="{% url 'commerce:sales_order_detail' order.pk %}">{{ order.reference }}</a>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Date facture</dt>
+                    <dd>{{ invoice.invoice_date|date:'d/m/Y' }}</dd>
+                </div>
+                <div>
+                    <dt>Total</dt>
+                    <dd>{{ invoice.total_amount|money }}</dd>
+                </div>
+                <div>
+                    <dt>Regle</dt>
+                    <dd>{{ invoice.paid_amount|money }}</dd>
+                </div>
+                <div>
+                    <dt>Solde</dt>
+                    <dd><strong>{{ invoice.balance_due|money }}</strong></dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Nouveau reglement</h2>
+        </div>
+        <div class="panel-body">
+            {% if invoice.balance_due > 0 %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+                    <div class="form-grid">
+                        {% for field in form %}
+                            <div class="form-field">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="actions-row">
+                        <button type="submit">Enregistrer reglement</button>
+                    </div>
+                </form>
+            {% else %}
+                <p class="muted">Cette facture est entierement reglee.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>Lignes facturees</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-center">Quantite</th>
+                    <th class="text-right">Prix unitaire</th>
+                    <th class="text-right">Total ligne</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product.reference }}</strong><br>
+                            <span class="muted">{{ item.product.label }}</span>
+                        </td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-right">{{ item.unit_price|money }}</td>
+                        <td class="text-right">{{ item.line_total|money }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucune ligne.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>Reglements</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Reference</th>
+                    <th class="text-right">Montant</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.payment_date|date:'d/m/Y' }}</td>
+                        <td>{{ payment.get_method_display }}</td>
+                        <td>{{ payment.reference|default:'-' }}</td>
+                        <td class="text-right">{{ payment.amount|money }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucun reglement.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

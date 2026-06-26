@@ -1,0 +1,83 @@
+{% load static commerce_extras %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ invoice.invoice_number }}</title>
+    <link rel="stylesheet" href="{% static 'commerce/app.css' %}">
+</head>
+<body class="print-body">
+    <main class="invoice-sheet">
+        <div class="invoice-head">
+            <div>
+                <p class="eyebrow">Gestion commerciale</p>
+                <h1>{% if is_supplier %}Facture fournisseur{% else %}Facture client{% endif %}</h1>
+                <p class="muted">Reference commande: {{ order.reference }}</p>
+            </div>
+            <div class="text-right">
+                <strong>{{ invoice.invoice_number }}</strong><br>
+                <span>Date: {{ invoice.invoice_date|date:'d/m/Y' }}</span><br>
+                <span class="badge badge-{{ invoice.payment_status_css }}">{{ invoice.get_payment_status_display }}</span>
+            </div>
+        </div>
+
+        <section class="grid grid-2">
+            <div>
+                <h3>{% if is_supplier %}Fournisseur{% else %}Client{% endif %}</h3>
+                {% if is_supplier %}
+                    <p><strong>{{ order.supplier.name }}</strong><br>
+                    {{ order.supplier.phone|default:'' }}<br>
+                    {{ order.supplier.email|default:'' }}</p>
+                {% else %}
+                    <p><strong>{{ order.customer }}</strong><br>
+                    {{ order.customer.phone|default:'' }}<br>
+                    {{ order.customer.email|default:'' }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <h3>Resume</h3>
+                <dl class="summary-list">
+                    <div><dt>Total</dt><dd>{{ invoice.total_amount|money }}</dd></div>
+                    <div><dt>Regle</dt><dd>{{ invoice.paid_amount|money }}</dd></div>
+                    <div><dt>Solde</dt><dd><strong>{{ invoice.balance_due|money }}</strong></dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th class="text-center">Quantite</th>
+                        <th class="text-right">Prix unitaire</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.product.reference }} - {{ item.product.label }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-right">{{ item.unit_price|money }}</td>
+                            <td class="text-right">{{ item.line_total|money }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" class="text-right"><strong>Total facture</strong></td>
+                        <td class="text-right invoice-total">{{ invoice.total_amount|money }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">Document genere par l'application Django de gestion commerciale.</p>
+    </main>
+    <script>
+        window.addEventListener('load', function () {
+            window.print();
+        });
+    </script>
+</body>
+</html>

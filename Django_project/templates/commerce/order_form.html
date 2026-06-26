@@ -1,0 +1,72 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    <div class="panel">
+        <div class="panel-header">
+            <h2>{% if order.pk %}Modifier {{ order.reference }}{% else %}Nouvelle commande{% endif %}</h2>
+        </div>
+        <div class="panel-body">
+            {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Lignes de commande</h2>
+        </div>
+        <div class="panel-body">
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}{{ formset.non_form_errors }}{% endif %}
+            <div class="line-formset">
+                <div class="line-row header">
+                    <span>Produit</span>
+                    <span>Quantite</span>
+                    <span>Prix unitaire</span>
+                    <span>Retirer</span>
+                </div>
+                {% for line in formset.forms %}
+                    <div class="line-row">
+                        {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div class="form-field">
+                            {{ line.product }}
+                            {{ line.product.errors }}
+                        </div>
+                        <div class="form-field">
+                            {{ line.quantity }}
+                            {{ line.quantity.errors }}
+                        </div>
+                        <div class="form-field">
+                            {{ line.unit_price }}
+                            {{ line.unit_price.errors }}
+                        </div>
+                        <div class="form-field text-center">
+                            {% if line.DELETE %}
+                                {{ line.DELETE }}
+                            {% endif %}
+                            {{ line.non_field_errors }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="actions-row">
+                <button type="submit">Enregistrer</button>
+                <a class="button button-secondary" href="{{ cancel_url }}">Annuler</a>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

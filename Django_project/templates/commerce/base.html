@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block page_title %}Gestion commerciale{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'commerce/app.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'commerce:dashboard' %}">
+                <span class="brand-mark">GC</span>
+                <span>
+                    <strong>Gestion commerciale</strong>
+                    <small>Django ERP</small>
+                </span>
+            </a>
+            <nav class="nav-section">
+                <a href="{% url 'commerce:dashboard' %}">Tableau de bord</a>
+                <span class="nav-label">Referentiels</span>
+                <a href="{% url 'commerce:product_list' %}">Produits</a>
+                <a href="{% url 'commerce:category_list' %}">Categories</a>
+                <a href="{% url 'commerce:customer_list' %}">Clients</a>
+                <a href="{% url 'commerce:supplier_list' %}">Fournisseurs</a>
+                <span class="nav-label">Operations</span>
+                <a href="{% url 'commerce:sales_order_list' %}">Commandes clients</a>
+                <a href="{% url 'commerce:purchase_order_list' %}">Commandes fournisseurs</a>
+                <a href="{% url 'commerce:customer_invoice_list' %}">Factures clients</a>
+                <a href="{% url 'commerce:supplier_invoice_list' %}">Factures fournisseurs</a>
+                <a href="{% url 'commerce:stock_movements' %}">Mouvements stock</a>
+                <span class="nav-label">Systeme</span>
+                <a href="/admin/">Administration</a>
+            </nav>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">ERP gestion commerciale</p>
+                    <h1>{% block title %}Tableau de bord{% endblock %}</h1>
+                </div>
+                <div class="top-actions">
+                    {% block actions %}{% endblock %}
+                </div>
+            </header>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

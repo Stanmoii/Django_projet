@@ -1,0 +1,148 @@
+{% extends 'commerce/base.html' %}
+{% load commerce_extras %}
+
+{% block page_title %}{{ order.reference }}{% endblock %}
+{% block title %}{{ order.reference }}{% endblock %}
+{% block actions %}
+    {% if is_purchase %}
+        <a class="button button-secondary" href="{% url 'commerce:purchase_order_list' %}">Retour</a>
+    {% else %}
+        <a class="button button-secondary" href="{% url 'commerce:sales_order_list' %}">Retour</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="grid grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Informations</h2>
+            <span class="badge badge-{{ order.status_css }}">{{ order.get_status_display }}</span>
+        </div>
+        <div class="panel-body">
+            <dl class="summary-list">
+                <div>
+                    <dt>{% if is_purchase %}Fournisseur{% else %}Client{% endif %}</dt>
+                    <dd>{% if is_purchase %}{{ order.supplier }}{% else %}{{ order.customer }}{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Date commande</dt>
+                    <dd>{{ order.order_date|date:'d/m/Y' }}</dd>
+                </div>
+                <div>
+                    <dt>Stock</dt>
+                    <dd>
+                        {% if order.stock_applied %}
+                            <span class="badge badge-success">Applique</span>
+                        {% else %}
+                            <span class="badge badge-muted">En attente</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Total</dt>
+                    <dd><strong>{{ order.total_amount|money }}</strong></dd>
+                </div>
+            </dl>
+            <div class="actions-row">
+                {% if not order.stock_applied %}
+                    {% if is_purchase %}
+                        <a class="button button-secondary" href="{% url 'commerce:purchase_order_update' order.pk %}">Modifier</a>
+                        <form method="post" action="{% url 'commerce:purchase_order_confirm' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Confirmer stock</button>
+                        </form>
+                    {% else %}
+                        <a class="button button-secondary" href="{% url 'commerce:sales_order_update' order.pk %}">Modifier</a>
+                        <form method="post" action="{% url 'commerce:sales_order_confirm' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Confirmer stock</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+                {% if invoice %}
+                    {% if is_purchase %}
+                        <a class="button" href="{% url 'commerce:supplier_invoice_detail' invoice.pk %}">Ouvrir facture</a>
+                    {% else %}
+                        <a class="button" href="{% url 'commerce:customer_invoice_detail' invoice.pk %}">Ouvrir facture</a>
+                    {% endif %}
+                {% else %}
+                    {% if is_purchase %}
+                        <form method="post" action="{% url 'commerce:supplier_invoice_generate' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Generer facture</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'commerce:customer_invoice_generate' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Generer facture</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Facturation</h2>
+        </div>
+        <div class="panel-body">
+            {% if invoice %}
+                <dl class="summary-list">
+                    <div>
+                        <dt>Numero</dt>
+                        <dd>{{ invoice.invoice_number }}</dd>
+                    </div>
+                    <div>
+                        <dt>Date</dt>
+                        <dd>{{ invoice.invoice_date|date:'d/m/Y' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Statut</dt>
+                        <dd><span class="badge badge-{{ invoice.payment_status_css }}">{{ invoice.get_payment_status_display }}</span></dd>
+                    </div>
+                    <div>
+                        <dt>Solde</dt>
+                        <dd>{{ invoice.balance_due|money }}</dd>
+                    </div>
+                </dl>
+            {% else %}
+                <p class="muted">Aucune facture generee pour cette commande.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>Details</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-center">Quantite</th>
+                    <th class="text-right">Prix unitaire</th>
+                    <th class="text-right">Total ligne</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product.reference }}</strong><br>
+                            <span class="muted">{{ item.product.label }}</span>
+                        </td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-right">{{ item.unit_price|money }}</td>
+                        <td class="text-right">{{ item.line_total|money }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Aucune ligne.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}Mouvements de stock{% endblock %}
+{% block title %}Mouvements de stock{% endblock %}
+
+{% block content %}
+<section class="grid grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Ajustement manuel</h2>
+        </div>
+        <div class="panel-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+                <div class="form-grid">
+                    {% for field in form %}
+                        <div class="form-field">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {{ field.errors }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="actions-row">
+                    <button type="submit">Enregistrer mouvement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Recherche</h2>
+        </div>
+        <div class="panel-body">
+            <form class="search" method="get">
+                <input type="search" name="q" value="{{ query }}" placeholder="Produit ou source">
+                <button type="submit">Rechercher</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Produit</th>
+                    <th>Type</th>
+                    <th class="text-center">Quantite</th>
+                    <th>Source</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.movement_date|date:'d/m/Y H:i' }}</td>
+                        <td><strong>{{ movement.product.reference }}</strong> - {{ movement.product.label }}</td>
+                        <td><span class="badge badge-{{ movement.movement_css }}">{{ movement.get_movement_type_display }}</span></td>
+                        <td class="text-center">{{ movement.quantity }}</td>
+                        <td>{{ movement.source }}</td>
+                        <td>{{ movement.notes|default:'-' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="empty">Aucun mouvement.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

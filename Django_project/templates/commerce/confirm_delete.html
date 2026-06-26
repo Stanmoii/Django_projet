@@ -1,0 +1,17 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}Supprimer{% endblock %}
+{% block title %}Supprimer{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-body">
+        <p>Confirmer la suppression de <strong>{{ object }}</strong>.</p>
+        <form method="post" class="actions-row">
+            {% csrf_token %}
+            <button class="button-danger" type="submit">Supprimer</button>
+            <a class="button button-secondary" href="javascript:history.back()">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

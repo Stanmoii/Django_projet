@@ -1,0 +1,29 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<form method="post" class="panel">
+    {% csrf_token %}
+    <div class="panel-body">
+        {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+        {% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="actions-row">
+            <button type="submit">Enregistrer</button>
+            <a class="button button-secondary" href="{{ cancel_url }}">Annuler</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

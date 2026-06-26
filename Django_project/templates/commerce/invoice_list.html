@@ -1,0 +1,59 @@
+{% extends 'commerce/base.html' %}
+{% load commerce_extras %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="search" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Numero, {% if is_supplier %}fournisseur{% else %}client{% endif %}">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            <option value="unpaid" {% if status == 'unpaid' %}selected{% endif %}>Non reglee</option>
+            <option value="partial" {% if status == 'partial' %}selected{% endif %}>Partielle</option>
+            <option value="paid" {% if status == 'paid' %}selected{% endif %}>Reglee</option>
+            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Annulee</option>
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Numero</th>
+                    <th>{% if is_supplier %}Fournisseur{% else %}Client{% endif %}</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-right">Regle</th>
+                    <th class="text-right">Solde</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                    <tr>
+                        <td>
+                            {% if is_supplier %}
+                                <a href="{% url 'commerce:supplier_invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a>
+                            {% else %}
+                                <a href="{% url 'commerce:customer_invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a>
+                            {% endif %}
+                        </td>
+                        <td>{% if is_supplier %}{{ invoice.order.supplier }}{% else %}{{ invoice.order.customer }}{% endif %}</td>
+                        <td>{{ invoice.invoice_date|date:'d/m/Y' }}</td>
+                        <td><span class="badge badge-{{ invoice.payment_status_css }}">{{ invoice.get_payment_status_display }}</span></td>
+                        <td class="text-right">{{ invoice.total_amount|money }}</td>
+                        <td class="text-right">{{ invoice.paid_amount|money }}</td>
+                        <td class="text-right">{{ invoice.balance_due|money }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="empty">Aucune facture.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

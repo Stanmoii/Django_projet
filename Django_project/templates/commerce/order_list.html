@@ -1,0 +1,74 @@
+{% extends 'commerce/base.html' %}
+{% load commerce_extras %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block actions %}
+    <a class="button" href="{{ create_url }}">Nouvelle commande</a>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="search" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="{% if is_purchase %}Fournisseur{% else %}Client{% endif %}">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            <option value="draft" {% if status == 'draft' %}selected{% endif %}>Brouillon</option>
+            <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>Confirmee</option>
+            <option value="billed" {% if status == 'billed' %}selected{% endif %}>Facturee</option>
+            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Annulee</option>
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>{% if is_purchase %}Fournisseur{% else %}Client{% endif %}</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th class="text-right">Montant</th>
+                    <th class="text-center">Stock</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>
+                            {% if is_purchase %}
+                                <a href="{% url 'commerce:purchase_order_detail' order.pk %}">{{ order.reference }}</a>
+                            {% else %}
+                                <a href="{% url 'commerce:sales_order_detail' order.pk %}">{{ order.reference }}</a>
+                            {% endif %}
+                        </td>
+                        <td>{% if is_purchase %}{{ order.supplier }}{% else %}{{ order.customer }}{% endif %}</td>
+                        <td>{{ order.order_date|date:'d/m/Y' }}</td>
+                        <td><span class="badge badge-{{ order.status_css }}">{{ order.get_status_display }}</span></td>
+                        <td class="text-right">{{ order.total_amount|money }}</td>
+                        <td class="text-center">
+                            {% if order.stock_applied %}
+                                <span class="badge badge-success">Applique</span>
+                            {% else %}
+                                <span class="badge badge-muted">En attente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-right">
+                            {% if is_purchase %}
+                                <a href="{% url 'commerce:purchase_order_detail' order.pk %}">Ouvrir</a>
+                            {% else %}
+                                <a href="{% url 'commerce:sales_order_detail' order.pk %}">Ouvrir</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="empty">Aucune commande.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

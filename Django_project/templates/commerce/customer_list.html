@@ -1,0 +1,48 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}Clients{% endblock %}
+{% block title %}Clients{% endblock %}
+{% block actions %}
+    <a class="button" href="{% url 'commerce:customer_create' %}">Nouveau client</a>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="search" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Nom, prenom, telephone, email">
+        <button type="submit">Rechercher</button>
+    </form>
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prenom</th>
+                    <th>Telephone</th>
+                    <th>Email</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in object_list %}
+                    <tr>
+                        <td><strong>{{ customer.name }}</strong></td>
+                        <td>{{ customer.first_name|default:'-' }}</td>
+                        <td>{{ customer.phone|default:'-' }}</td>
+                        <td>{{ customer.email|default:'-' }}</td>
+                        <td class="text-right">
+                            <a href="{% url 'commerce:customer_update' customer.pk %}">Modifier</a>
+                            <span class="muted">/</span>
+                            <a href="{% url 'commerce:customer_delete' customer.pk %}">Supprimer</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="empty">Aucun client.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

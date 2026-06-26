@@ -1,0 +1,44 @@
+{% extends 'commerce/base.html' %}
+
+{% block page_title %}Categories{% endblock %}
+{% block title %}Categories{% endblock %}
+{% block actions %}
+    <a class="button" href="{% url 'commerce:category_create' %}">Nouvelle categorie</a>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="search" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Rechercher une categorie">
+        <button type="submit">Rechercher</button>
+    </form>
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in object_list %}
+                    <tr>
+                        <td><strong>{{ category.name }}</strong></td>
+                        <td>{{ category.description|default:'-' }}</td>
+                        <td class="text-right">
+                            <a href="{% url 'commerce:category_update' category.pk %}">Modifier</a>
+                            <span class="muted">/</span>
+                            <a href="{% url 'commerce:category_delete' category.pk %}">Supprimer</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="empty">Aucune categorie.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

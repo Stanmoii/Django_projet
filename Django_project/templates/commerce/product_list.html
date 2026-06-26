@@ -1,0 +1,60 @@
+{% extends 'commerce/base.html' %}
+{% load commerce_extras %}
+
+{% block page_title %}Produits{% endblock %}
+{% block title %}Produits{% endblock %}
+{% block actions %}
+    <a class="button" href="{% url 'commerce:product_create' %}">Nouveau produit</a>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="search" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Reference, libelle, categorie">
+        {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
+        <button type="submit">Rechercher</button>
+    </form>
+    <a class="button button-secondary" href="{% url 'commerce:product_list' %}">Tous</a>
+    <a class="button button-secondary" href="{% url 'commerce:product_list' %}?stock=low">Stock bas</a>
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Produit</th>
+                    <th>Categorie</th>
+                    <th class="text-right">Achat</th>
+                    <th class="text-right">Vente</th>
+                    <th class="text-center">Stock</th>
+                    <th class="text-right">Valeur</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in object_list %}
+                    <tr>
+                        <td><strong>{{ product.reference }}</strong></td>
+                        <td>{{ product.label }}</td>
+                        <td>{{ product.category }}</td>
+                        <td class="text-right">{{ product.purchase_price|money }}</td>
+                        <td class="text-right">{{ product.sale_price|money }}</td>
+                        <td class="text-center">
+                            <span class="badge badge-{{ product.stock_status_css }}">{{ product.stock_quantity }}</span>
+                        </td>
+                        <td class="text-right">{{ product.inventory_value|money }}</td>
+                        <td class="text-right">
+                            <a href="{% url 'commerce:product_update' product.pk %}">Modifier</a>
+                            <span class="muted">/</span>
+                            <a href="{% url 'commerce:product_delete' product.pk %}">Supprimer</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="empty">Aucun produit.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
